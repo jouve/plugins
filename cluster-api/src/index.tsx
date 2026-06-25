@@ -48,7 +48,31 @@ import { MachinesList } from './components/machines/List';
 import { MachineSetDetail } from './components/machinesets/Detail';
 import { MachineSetGlance } from './components/machinesets/Glance';
 import { MachineSetsList } from './components/machinesets/List';
+import { OpenStackClusterDetail } from './components/openstackclusters/Detail';
+import { OpenStackClusterGlance } from './components/openstackclusters/Glance';
+import { OpenStackClustersList } from './components/openstackclusters/List';
+import { OpenStackClusterTemplateDetail } from './components/openstackclustertemplates/Detail';
+import { OpenStackClusterTemplateGlance } from './components/openstackclustertemplates/Glance';
+import { OpenStackClusterTemplatesList } from './components/openstackclustertemplates/List';
+import { OpenStackMachineDetail } from './components/openstackmachines/Detail';
+import { OpenStackMachineGlance } from './components/openstackmachines/Glance';
+import { OpenStackMachinesList } from './components/openstackmachines/List';
+import { OpenStackMachineTemplateDetail } from './components/openstackmachinetemplates/Detail';
+import { OpenStackMachineTemplateGlance } from './components/openstackmachinetemplates/Glance';
+import { OpenStackMachineTemplatesList } from './components/openstackmachinetemplates/List';
 import Overview from './components/overview/Overview';
+import { RKE2ConfigDetail } from './components/rke2configs/Detail';
+import { RKE2ConfigGlance } from './components/rke2configs/Glance';
+import { RKE2ConfigsList } from './components/rke2configs/List';
+import { RKE2ConfigTemplateDetail } from './components/rke2configtemplates/Detail';
+import { RKE2ConfigTemplateGlance } from './components/rke2configtemplates/Glance';
+import { RKE2ConfigTemplatesList } from './components/rke2configtemplates/List';
+import { RKE2ControlPlaneDetail } from './components/rke2controlplanes/Detail';
+import { RKE2ControlPlaneGlance } from './components/rke2controlplanes/Glance';
+import { RKE2ControlPlanesList } from './components/rke2controlplanes/List';
+import { RKE2ControlPlaneTemplateDetail } from './components/rke2controlplanetemplates/Detail';
+import { RKE2ControlPlaneTemplateGlance } from './components/rke2controlplanetemplates/Glance';
+import { RKE2ControlPlaneTemplatesList } from './components/rke2controlplanetemplates/List';
 import { clusterApiSource } from './mapView';
 import { Cluster } from './resources/cluster';
 import { ClusterClass } from './resources/clusterclass';
@@ -62,6 +86,14 @@ import { MachineDrainRule } from './resources/machinedrainrule';
 import { MachineHealthCheck } from './resources/machinehealthcheck';
 import { MachinePool } from './resources/machinepool';
 import { MachineSet } from './resources/machineset';
+import { OpenStackCluster } from './resources/openstackcluster';
+import { OpenStackClusterTemplate } from './resources/openstackclustertemplate';
+import { OpenStackMachine } from './resources/openstackmachine';
+import { OpenStackMachineTemplate } from './resources/openstackmachinetemplate';
+import { RKE2Config } from './resources/rke2config';
+import { RKE2ConfigTemplate } from './resources/rke2configtemplate';
+import { RKE2ControlPlane } from './resources/rke2controlplane';
+import { RKE2ControlPlaneTemplate } from './resources/rke2controlplanetemplate';
 
 registerCapiIcon();
 
@@ -186,6 +218,12 @@ registerSidebarEntry({
 
 // Register sections for a logical sidebar structure
 registerSection('capi-fleet', 'Cluster Management', 'mdi:cloud', '/cluster-api/capiclusters');
+registerSection(
+  'capi-infra',
+  'Infrastructure',
+  'mdi:server-network',
+  '/cluster-api/openstackclusters'
+);
 registerSection(
   'capi-cp',
   'Control Planes',
@@ -321,6 +359,78 @@ const clusterApiResources: ResourceRegistrationConfig[] = [
     icon: 'mdi:vacuum-outline',
     section: 'capi-ops',
   },
+  {
+    name: 'RKE2 Control Planes',
+    kind: 'RKE2ControlPlane',
+    path: 'rke2controlplanes',
+    DetailComponent: RKE2ControlPlaneDetail,
+    ListComponent: RKE2ControlPlanesList,
+    icon: 'mdi:ship-wheel',
+    section: 'capi-cp',
+  },
+  {
+    name: 'RKE2 Control Plane Templates',
+    kind: 'RKE2ControlPlaneTemplate',
+    path: 'rke2controlplanetemplates',
+    DetailComponent: RKE2ControlPlaneTemplateDetail,
+    ListComponent: RKE2ControlPlaneTemplatesList,
+    icon: 'mdi:ship-wheel',
+    section: 'capi-cp',
+  },
+  {
+    name: 'RKE2 Configs',
+    kind: 'RKE2Config',
+    path: 'rke2configs',
+    DetailComponent: RKE2ConfigDetail,
+    ListComponent: RKE2ConfigsList,
+    icon: 'mdi:file-cog-outline',
+    section: 'capi-config',
+  },
+  {
+    name: 'RKE2 Config Templates',
+    kind: 'RKE2ConfigTemplate',
+    path: 'rke2configtemplates',
+    DetailComponent: RKE2ConfigTemplateDetail,
+    ListComponent: RKE2ConfigTemplatesList,
+    icon: 'mdi:file-cog-outline',
+    section: 'capi-config',
+  },
+  {
+    name: 'OpenStack Clusters',
+    kind: 'OpenStackCluster',
+    path: 'openstackclusters',
+    DetailComponent: OpenStackClusterDetail,
+    ListComponent: OpenStackClustersList,
+    icon: 'mdi:server-network',
+    section: 'capi-infra',
+  },
+  {
+    name: 'OpenStack Cluster Templates',
+    kind: 'OpenStackClusterTemplate',
+    path: 'openstackclustertemplates',
+    DetailComponent: OpenStackClusterTemplateDetail,
+    ListComponent: OpenStackClusterTemplatesList,
+    icon: 'mdi:server-network-outline',
+    section: 'capi-infra',
+  },
+  {
+    name: 'OpenStack Machines',
+    kind: 'OpenStackMachine',
+    path: 'openstackmachines',
+    DetailComponent: OpenStackMachineDetail,
+    ListComponent: OpenStackMachinesList,
+    icon: 'mdi:server',
+    section: 'capi-infra',
+  },
+  {
+    name: 'OpenStack Machine Templates',
+    kind: 'OpenStackMachineTemplate',
+    path: 'openstackmachinetemplates',
+    DetailComponent: OpenStackMachineTemplateDetail,
+    ListComponent: OpenStackMachineTemplatesList,
+    icon: 'mdi:server-outline',
+    section: 'capi-infra',
+  },
 ];
 
 // Register all CAPI resources
@@ -339,6 +449,14 @@ const resourceClassMap = {
   MachineHealthCheck,
   MachinePool,
   MachineSet,
+  RKE2Config,
+  RKE2ConfigTemplate,
+  RKE2ControlPlane,
+  RKE2ControlPlaneTemplate,
+  OpenStackCluster,
+  OpenStackClusterTemplate,
+  OpenStackMachine,
+  OpenStackMachineTemplate,
 };
 
 // Add resource classes to the ResourceClasses object
@@ -359,6 +477,23 @@ registerKubeObjectGlance({ id: 'kubeadmconfig-glance', component: KubeadmConfigG
 registerKubeObjectGlance({
   id: 'kubeadmconfigtemplate-glance',
   component: KubeadmConfigTemplateGlance,
+});
+registerKubeObjectGlance({ id: 'rke2controlplane-glance', component: RKE2ControlPlaneGlance });
+registerKubeObjectGlance({ id: 'rke2config-glance', component: RKE2ConfigGlance });
+registerKubeObjectGlance({
+  id: 'rke2controlplanetemplate-glance',
+  component: RKE2ControlPlaneTemplateGlance,
+});
+registerKubeObjectGlance({ id: 'rke2configtemplate-glance', component: RKE2ConfigTemplateGlance });
+registerKubeObjectGlance({ id: 'openstackcluster-glance', component: OpenStackClusterGlance });
+registerKubeObjectGlance({
+  id: 'openstackclustertemplate-glance',
+  component: OpenStackClusterTemplateGlance,
+});
+registerKubeObjectGlance({ id: 'openstackmachine-glance', component: OpenStackMachineGlance });
+registerKubeObjectGlance({
+  id: 'openstackmachinetemplate-glance',
+  component: OpenStackMachineTemplateGlance,
 });
 
 // Register the combined map source — builds one unified graph with all cross-resource

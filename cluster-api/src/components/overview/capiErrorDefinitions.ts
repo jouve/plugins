@@ -46,6 +46,10 @@ const CORE_CAPI_KINDS = new Set([
   'KubeadmConfig',
   'KubeadmConfigTemplate',
   'KubeadmControlPlaneTemplate',
+  'RKE2ControlPlane',
+  'RKE2ControlPlaneTemplate',
+  'RKE2Config',
+  'RKE2ConfigTemplate',
 ]);
 
 export const CAPI_ERROR_DEFINITIONS: CapiErrorDefinition[] = [
@@ -536,7 +540,7 @@ sudo ETCDCTL_API=3 etcdctl --endpoints=https://127.0.0.1:2379 \\
       'The cluster has the paused annotation, which prevents the Cluster API controllers from making any changes. This is typically used during maintenance.',
     severity: 'info',
     matcher: {
-      kinds: ['Cluster', 'MachineDeployment', 'KubeadmControlPlane'],
+      kinds: ['Cluster', 'MachineDeployment', 'KubeadmControlPlane', 'RKE2ControlPlane'],
       customMatcher: (resource: any) => {
         return resource.metadata?.annotations?.['cluster.x-k8s.io/paused'] === 'true';
       },
@@ -558,6 +562,115 @@ sudo ETCDCTL_API=3 etcdctl --endpoints=https://127.0.0.1:2379 \\
         {
           title: 'Pausing Reconciliation',
           url: 'https://cluster-api.sigs.k8s.io/tasks/pause-reconciliation.html',
+        },
+      ],
+    },
+  },
+  {
+    id: 'rke2-control-plane-not-ready',
+    title: 'RKE2 Control Plane Not Ready',
+    description:
+      'The RKE2 control plane has not reached a Ready/Available state. Replicas may be failing to start the rke2-server, join etcd, or register with the API server.',
+    severity: 'critical',
+    matcher: {
+      kinds: ['RKE2ControlPlane'],
+      reasonPattern: /fail|error|unhealthy|notready|timeout/i,
+    },
+    solution: {
+      steps: [
+        'Inspect the RKE2ControlPlane status conditions and the owned Machines for the failing replica.',
+        'Check the rke2-server service logs on the affected control-plane node(s).',
+        'Verify etcd membership and quorum across control-plane nodes.',
+      ],
+      documentationLinks: [
+        {
+          title: 'Cluster API Provider RKE2',
+          url: 'https://github.com/rancher/cluster-api-provider-rke2',
+        },
+      ],
+    },
+  },
+  {
+    id: 'rke2-control-plane-not-initialized',
+    title: 'RKE2 Control Plane Not Initialized',
+    description:
+      'The RKE2 control plane has not completed initialization. The first control-plane Machine may still be bootstrapping or failed to become the cluster init node.',
+    severity: 'warning',
+    matcher: {
+      kinds: ['RKE2ControlPlane'],
+      conditionType: 'ControlPlaneInitialized',
+    },
+    solution: {
+      steps: [
+        'Confirm the bootstrap (init) control-plane Machine provisioned successfully.',
+        'Check that the RKE2 config (cloud-init) ran without errors on the init node.',
+        'Ensure the control-plane endpoint / load balancer is reachable.',
+      ],
+      documentationLinks: [
+        {
+          title: 'Cluster API Provider RKE2',
+          url: 'https://github.com/rancher/cluster-api-provider-rke2',
+        },
+      ],
+    },
+  },
+  {
+    id: 'openstack-infrastructure-failure',
+    title: 'OpenStack Infrastructure Failure',
+    description:
+      'An OpenStack (CAPO) infrastructure resource reported a failure — typically quota exhaustion, no valid compute host, image/flavor not found, or a networking/security-group problem.',
+    severity: 'critical',
+    matcher: {
+      kinds: ['Cluster', 'Machine', 'MachineDeployment', 'MachineSet'],
+      providerKinds: [
+        'OpenStackCluster',
+        'OpenStackClusterTemplate',
+        'OpenStackMachine',
+        'OpenStackMachineTemplate',
+      ],
+      messagePattern:
+        /quota|insufficient|no valid host|not found|network|security group|floating ip/i,
+    },
+    solution: {
+      steps: [
+        'Open the referenced OpenStackCluster / OpenStackMachine and read status.failureReason and status.failureMessage.',
+        'Verify the OpenStack project quotas (instances, cores, RAM, floating IPs) and the requested flavor/image exist.',
+        'Check the external network, subnet, and security-group configuration referenced by the OpenStackCluster.',
+      ],
+      documentationLinks: [
+        {
+          title: 'Cluster API Provider OpenStack',
+          url: 'https://cluster-api-openstack.sigs.k8s.io/',
+        },
+      ],
+    },
+  },
+  {
+    id: 'openstack-infrastructure-not-ready',
+    title: 'OpenStack Infrastructure Not Ready',
+    description:
+      'An OpenStack-backed resource is waiting on infrastructure readiness. The OpenStackCluster API server load balancer or an OpenStackMachine instance may not be provisioned yet.',
+    severity: 'warning',
+    matcher: {
+      kinds: ['Cluster', 'Machine', 'MachineDeployment', 'MachineSet'],
+      conditionType: 'InfrastructureReady',
+      providerKinds: [
+        'OpenStackCluster',
+        'OpenStackClusterTemplate',
+        'OpenStackMachine',
+        'OpenStackMachineTemplate',
+      ],
+    },
+    solution: {
+      steps: [
+        'Check the OpenStackCluster status for the API server load balancer / floating IP provisioning state.',
+        'Confirm the OpenStackMachine instances are reaching ACTIVE state in OpenStack (Nova).',
+        'Review the CAPO controller logs for reconcile errors.',
+      ],
+      documentationLinks: [
+        {
+          title: 'Cluster API Provider OpenStack',
+          url: 'https://cluster-api-openstack.sigs.k8s.io/',
         },
       ],
     },

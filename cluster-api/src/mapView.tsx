@@ -12,6 +12,14 @@ import { MachineHealthCheckDetail } from './components/machinehealthchecks/Detai
 import { MachinePoolDetail } from './components/machinepools/Detail';
 import { MachineDetail } from './components/machines/Detail';
 import { MachineSetDetail } from './components/machinesets/Detail';
+import { OpenStackClusterDetail } from './components/openstackclusters/Detail';
+import { OpenStackClusterTemplateDetail } from './components/openstackclustertemplates/Detail';
+import { OpenStackMachineDetail } from './components/openstackmachines/Detail';
+import { OpenStackMachineTemplateDetail } from './components/openstackmachinetemplates/Detail';
+import { RKE2ConfigDetail } from './components/rke2configs/Detail';
+import { RKE2ConfigTemplateDetail } from './components/rke2configtemplates/Detail';
+import { RKE2ControlPlaneDetail } from './components/rke2controlplanes/Detail';
+import { RKE2ControlPlaneTemplateDetail } from './components/rke2controlplanetemplates/Detail';
 import { Cluster } from './resources/cluster';
 import { ClusterClass } from './resources/clusterclass';
 import { KubeadmConfig } from './resources/kubeadmconfig';
@@ -24,6 +32,14 @@ import { MachineDrainRule } from './resources/machinedrainrule';
 import { MachineHealthCheck } from './resources/machinehealthcheck';
 import { MachinePool } from './resources/machinepool';
 import { MachineSet } from './resources/machineset';
+import { OpenStackCluster } from './resources/openstackcluster';
+import { OpenStackClusterTemplate } from './resources/openstackclustertemplate';
+import { OpenStackMachine } from './resources/openstackmachine';
+import { OpenStackMachineTemplate } from './resources/openstackmachinetemplate';
+import { RKE2Config } from './resources/rke2config';
+import { RKE2ConfigTemplate } from './resources/rke2configtemplate';
+import { RKE2ControlPlane } from './resources/rke2controlplane';
+import { RKE2ControlPlaneTemplate } from './resources/rke2controlplanetemplate';
 import { deriveCapiStatus } from './utils/capiStatus';
 import { useCapiApiVersion } from './utils/capiVersion';
 
@@ -139,11 +155,76 @@ const mapResources: MapResourceConfig[] = [
     icon: 'mdi:vacuum-outline',
     resourceClass: MachineDrainRule,
   },
+  {
+    name: 'RKE2 Control Planes',
+    kind: 'RKE2ControlPlane',
+    path: 'rke2controlplanes',
+    DetailComponent: RKE2ControlPlaneDetail,
+    icon: 'mdi:ship-wheel',
+    resourceClass: RKE2ControlPlane,
+  },
+  {
+    name: 'RKE2 Control Plane Templates',
+    kind: 'RKE2ControlPlaneTemplate',
+    path: 'rke2controlplanetemplates',
+    DetailComponent: RKE2ControlPlaneTemplateDetail,
+    icon: 'mdi:ship-wheel',
+    resourceClass: RKE2ControlPlaneTemplate,
+  },
+  {
+    name: 'RKE2 Configs',
+    kind: 'RKE2Config',
+    path: 'rke2configs',
+    DetailComponent: RKE2ConfigDetail,
+    icon: 'mdi:file-cog-outline',
+    resourceClass: RKE2Config,
+  },
+  {
+    name: 'RKE2 Config Templates',
+    kind: 'RKE2ConfigTemplate',
+    path: 'rke2configtemplates',
+    DetailComponent: RKE2ConfigTemplateDetail,
+    icon: 'mdi:file-cog-outline',
+    resourceClass: RKE2ConfigTemplate,
+  },
+  {
+    name: 'OpenStack Clusters',
+    kind: 'OpenStackCluster',
+    path: 'openstackclusters',
+    DetailComponent: OpenStackClusterDetail,
+    icon: 'mdi:server-network',
+    resourceClass: OpenStackCluster,
+  },
+  {
+    name: 'OpenStack Cluster Templates',
+    kind: 'OpenStackClusterTemplate',
+    path: 'openstackclustertemplates',
+    DetailComponent: OpenStackClusterTemplateDetail,
+    icon: 'mdi:server-network-outline',
+    resourceClass: OpenStackClusterTemplate,
+  },
+  {
+    name: 'OpenStack Machines',
+    kind: 'OpenStackMachine',
+    path: 'openstackmachines',
+    DetailComponent: OpenStackMachineDetail,
+    icon: 'mdi:server',
+    resourceClass: OpenStackMachine,
+  },
+  {
+    name: 'OpenStack Machine Templates',
+    kind: 'OpenStackMachineTemplate',
+    path: 'openstackmachinetemplates',
+    DetailComponent: OpenStackMachineTemplateDetail,
+    icon: 'mdi:server-outline',
+    resourceClass: OpenStackMachineTemplate,
+  },
 ];
 
 const STRUCTURAL_KINDS = new Set([
   'Cluster',
   'KubeadmControlPlane',
+  'RKE2ControlPlane',
   'MachineDeployment',
   'MachinePool',
   'MachineSet',
@@ -153,6 +234,7 @@ const STRUCTURAL_KINDS = new Set([
 const PARENT_WEIGHTS: Record<string, number> = {
   Cluster: 100,
   KubeadmControlPlane: 70,
+  RKE2ControlPlane: 70,
   MachineDeployment: 70,
   MachinePool: 70,
 };

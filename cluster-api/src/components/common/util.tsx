@@ -1,5 +1,6 @@
 import { Icon } from '@iconify/react';
 import {
+  Link,
   NameValueTable,
   type NameValueTableRow,
   StatusLabel,
@@ -93,6 +94,53 @@ export function renderReference(ref?: KubeReference): ReactNode {
     { name: 'Namespace', value: ref.namespace ?? '-', hide: !ref.namespace }
   );
   return <NameValueTable rows={rows} />;
+}
+
+/**
+ * Maps a Cluster API resource kind to the detail-route name this plugin registers
+ * for it (see `registerClusterApiResource` in index.tsx). Used to turn object
+ * references into clickable links.
+ */
+const CAPI_KIND_ROUTES: Record<string, string> = {
+  Cluster: 'capicluster',
+  ClusterClass: 'clusterclass',
+  KubeadmControlPlane: 'kubeadmcontrolplane',
+  KubeadmControlPlaneTemplate: 'kubeadmcontrolplanetemplate',
+  KubeadmConfig: 'kubeadmconfig',
+  KubeadmConfigTemplate: 'kubeadmconfigtemplate',
+  Machine: 'machine',
+  MachineSet: 'machineset',
+  MachineDeployment: 'machinedeployment',
+  MachinePool: 'machinepool',
+  MachineHealthCheck: 'machinehealthcheck',
+  MachineDrainRule: 'machinedrainrule',
+  RKE2ControlPlane: 'rke2controlplane',
+  RKE2ControlPlaneTemplate: 'rke2controlplanetemplate',
+  RKE2Config: 'rke2config',
+  RKE2ConfigTemplate: 'rke2configtemplate',
+  OpenStackCluster: 'openstackcluster',
+  OpenStackClusterTemplate: 'openstackclustertemplate',
+  OpenStackMachine: 'openstackmachine',
+  OpenStackMachineTemplate: 'openstackmachinetemplate',
+};
+
+/**
+ * Renders a Kubernetes object reference as a link to its detail view when the kind
+ * is one this plugin registers a route for; otherwise falls back to {@link renderReference}.
+ *
+ * @param ref - The object reference (needs `kind` and `name`).
+ * @param fallbackNamespace - Namespace to use when the ref omits one (refs are usually same-namespace).
+ */
+export function renderReferenceLink(ref?: KubeReference, fallbackNamespace?: string): ReactNode {
+  if (!ref?.name || !ref?.kind) return renderReference(ref);
+  const routeName = CAPI_KIND_ROUTES[ref.kind];
+  const namespace = ref.namespace ?? fallbackNamespace;
+  if (!routeName || !namespace) return renderReference(ref);
+  return (
+    <Link routeName={routeName} params={{ namespace, name: ref.name }}>
+      {ref.kind}/{ref.name}
+    </Link>
+  );
 }
 
 /**

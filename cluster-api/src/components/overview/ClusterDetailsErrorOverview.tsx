@@ -4,6 +4,7 @@ import {
   LightTooltip,
   Link,
   MetadataDictGrid,
+  NamespacesAutocomplete,
   SectionBox,
   StatusLabel,
 } from '@kinvolk/headlamp-plugin/lib/components/common';
@@ -14,14 +15,13 @@ import {
   Collapse,
   Grid,
   IconButton,
-  MenuItem,
   Paper,
-  Select,
   Typography,
   useTheme,
 } from '@mui/material';
 import CircularProgress from '@mui/material/CircularProgress';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { useSelectedNamespaces } from '../../utils/useSelectedNamespaces';
 import {
   copyToClipboard,
   getBootstrapKind,
@@ -43,7 +43,7 @@ interface ClusterDetailsErrorOverviewProps {
   machineDeployments: any[];
   machinePools: any[];
   machineSets: any[];
-  kcps: any[];
+  controlPlanes: any[];
   resourcesData: { [key: string]: any[] };
 }
 
@@ -225,7 +225,7 @@ function InlineSolutionPanel({
  * @param props.machineDeployments - All MachineDeployment resources to filter against the cluster.
  * @param props.machinePools - All MachinePool resources to filter against the cluster.
  * @param props.machineSets - All MachineSet resources to filter against the cluster.
- * @param props.kcps - All KubeadmControlPlane resources to filter against the cluster.
+ * @param props.controlPlanes - All control plane resources (Kubeadm and RKE2) to filter against the cluster.
  * @param props.priorityError - The highest priority error detected for this cluster.
  * @returns A constructed Paper component summarizing the cluster's state.
  */
@@ -234,7 +234,7 @@ function FullWidthClusterCard({
   machines,
   machineDeployments,
   machinePools,
-  kcps,
+  controlPlanes,
   priorityError,
 }: {
   cluster: any;
@@ -242,7 +242,7 @@ function FullWidthClusterCard({
   machineDeployments: any[];
   machinePools: any[];
   machineSets: any[];
-  kcps: any[];
+  controlPlanes: any[];
   priorityError: ClusterPriorityError | null;
 }) {
   const theme = useTheme();
@@ -278,7 +278,7 @@ function FullWidthClusterCard({
   const version = cluster.spec?.topology?.version || '-';
   const displayVersion =
     version !== '-' ? (version.startsWith('v') ? version : `v${version}`) : '-';
-  const bootstrapKind = getBootstrapKind(cluster, machineDeployments, kcps);
+  const bootstrapKind = getBootstrapKind(cluster, machineDeployments, controlPlanes);
   const controlPlaneKind = cluster.spec?.controlPlaneRef?.kind || '-';
   const runningMachines = clusterMachines.filter(m => m.status?.phase === 'Running').length;
   const failingConditions = priorityError
@@ -627,7 +627,7 @@ function FullWidthClusterCard({
  * @param props.machineDeployments - Array of all MachineDeployment resources.
  * @param props.machinePools - Array of all MachinePool resources.
  * @param props.machineSets - Array of all MachineSet resources.
- * @param props.kcps - Array of all KubeadmControlPlane resources.
+ * @param props.controlPlanes - Array of all control plane resources (Kubeadm and RKE2).
  * @param props.resourcesData - Mapping of resource class names to arrays of resource items.
  * @returns A container rendering individual cluster cards.
  */
@@ -637,16 +637,10 @@ export default function ClusterDetailsErrorOverview({
   machineDeployments,
   machinePools,
   machineSets,
-  kcps,
+  controlPlanes,
   resourcesData,
 }: ClusterDetailsErrorOverviewProps) {
-  const [clusterFilter, setClusterFilter] = React.useState('');
-
-  useEffect(() => {
-    if (!clusters.length) return;
-    const hasSelected = clusters.some(c => c.metadata.name === clusterFilter);
-    if (!hasSelected) setClusterFilter(clusters[0].metadata.name);
-  }, [clusters, clusterFilter]);
+  const selectedNamespaces = useSelectedNamespaces();
 
   const allResourcesForMatching = useMemo(
     () => Object.entries(resourcesData).map(([className, items]) => ({ className, items })),
@@ -662,8 +656,11 @@ export default function ClusterDetailsErrorOverview({
   }, [clusters, allResourcesForMatching]);
 
   const displayedClusters = useMemo(
-    () => clusters.filter(c => c.metadata.name === clusterFilter),
-    [clusters, clusterFilter]
+    () =>
+      clusters.filter(
+        c => selectedNamespaces.length === 0 || selectedNamespaces.includes(c.metadata.namespace)
+      ),
+    [clusters, selectedNamespaces]
   );
 
   return (
@@ -688,18 +685,9 @@ export default function ClusterDetailsErrorOverview({
               Per-cluster health and remediation details.
             </Typography>
           </Box>
-          <Select
-            size="small"
-            value={clusterFilter}
-            onChange={e => setClusterFilter(e.target.value)}
-            sx={{ minWidth: 220 }}
-          >
-            {clusters.map(cluster => (
-              <MenuItem key={cluster.metadata.uid} value={cluster.metadata.name}>
-                {cluster.metadata.name}
-              </MenuItem>
-            ))}
-          </Select>
+          <Box sx={{ minWidth: 260 }}>
+            <NamespacesAutocomplete />
+          </Box>
         </Box>
       }
     >
@@ -712,7 +700,7 @@ export default function ClusterDetailsErrorOverview({
               machineDeployments={machineDeployments}
               machinePools={machinePools}
               machineSets={machineSets}
-              kcps={kcps}
+              controlPlanes={controlPlanes}
               priorityError={clusterPriorityErrors[cluster.metadata.uid] ?? null}
             />
           </Grid>

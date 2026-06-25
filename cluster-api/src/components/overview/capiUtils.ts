@@ -142,7 +142,8 @@ export function isResourceReadyByKind(
       const ready = item.status?.readyReplicas ?? 0;
       return desired > 0 && ready === desired;
     }
-    case 'KubeadmControlPlane': {
+    case 'KubeadmControlPlane':
+    case 'RKE2ControlPlane': {
       const desired = item.spec?.replicas ?? 0;
       const ready = item.status?.readyReplicas ?? 0;
       if (desired > 0) return ready === desired;
@@ -194,27 +195,32 @@ export function getClusterNameForResource(item: any): string {
  * Determines the bootstrap provider used by a Cluster.
  *
  * Checks:
- * 1. KubeadmControlPlane resources
+ * 1. Control-plane resources (Kubeadm / RKE2)
  * 2. MachineDeployments
  * 3. Cluster topology bootstrap configuration
  *
  * @param cluster - Cluster resource object.
  * @param machineDeployments - List of MachineDeployment resources.
- * @param kcps - List of KubeadmControlPlane resources.
+ * @param controlPlanes - List of control-plane resources (Kubeadm or RKE2).
  * @returns Bootstrap provider name or '-' if unavailable.
  */
-export function getBootstrapKind(cluster: any, machineDeployments: any[], kcps: any[]): string {
+export function getBootstrapKind(
+  cluster: any,
+  machineDeployments: any[],
+  controlPlanes: any[]
+): string {
   const clusterName = cluster.metadata.name;
 
-  const clusterKcp = kcps?.find(
-    k =>
-      k.metadata.labels?.['cluster.x-k8s.io/cluster-name'] === clusterName ||
-      k.metadata.ownerReferences?.some((owner: any) => owner.uid === cluster.metadata.uid)
+  const clusterCp = controlPlanes?.find(
+    cp =>
+      cp.metadata.labels?.['cluster.x-k8s.io/cluster-name'] === clusterName ||
+      cp.metadata.ownerReferences?.some((owner: any) => owner.uid === cluster.metadata.uid)
   );
 
-  if (clusterKcp) {
-    if (clusterKcp.kind === 'KubeadmControlPlane') return 'Kubeadm';
-    const kind = clusterKcp.spec?.machineTemplate?.bootstrap?.configRef?.kind;
+  if (clusterCp) {
+    if (clusterCp.kind === 'KubeadmControlPlane') return 'Kubeadm';
+    if (clusterCp.kind === 'RKE2ControlPlane') return 'RKE2';
+    const kind = clusterCp.spec?.machineTemplate?.bootstrap?.configRef?.kind;
     if (kind) return kind.replace(/ConfigTemplate$/, '');
   }
 

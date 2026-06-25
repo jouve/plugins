@@ -27,7 +27,7 @@ import {
 } from '@mui/material';
 import CircularProgress from '@mui/material/CircularProgress';
 import { Theme } from '@mui/material/styles';
-import React, { useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { Cluster } from '../../resources/cluster';
 import { KubeadmConfigTemplate } from '../../resources/kubeadmconfigtemplate';
 import { KubeadmControlPlane } from '../../resources/kubeadmcontrolplane';
@@ -36,7 +36,9 @@ import { Machine } from '../../resources/machine';
 import { MachineDeployment } from '../../resources/machinedeployment';
 import { MachinePool } from '../../resources/machinepool';
 import { MachineSet } from '../../resources/machineset';
+import { RKE2ControlPlane } from '../../resources/rke2controlplane';
 import { useCapiApiVersion } from '../../utils/capiVersion';
+import { matchesNamespaceFilter, useSelectedNamespaces } from '../../utils/useSelectedNamespaces';
 import { renderConditionStatus } from '../common/util';
 import {
   ErrorSeverity,
@@ -378,6 +380,10 @@ export default function ClusterApiOverview() {
     () => (capiVersion ? KubeadmControlPlane.withApiVersion(capiVersion) : KubeadmControlPlane),
     [capiVersion]
   );
+  const VersionedRKE2CP = useMemo(
+    () => (capiVersion ? RKE2ControlPlane.withApiVersion(capiVersion) : RKE2ControlPlane),
+    [capiVersion]
+  );
   const VersionedKCPTemplate = useMemo(
     () =>
       capiVersion
@@ -396,6 +402,7 @@ export default function ClusterApiOverview() {
   const [machinePools] = VersionedMachinePool.useList();
   const [machineSets] = VersionedMachineSet.useList();
   const [kcps] = VersionedKCP.useList();
+  const [rke2cps] = VersionedRKE2CP.useList();
   const [kcpTemplates] = VersionedKCPTemplate.useList();
   const [kcTemplates] = VersionedKCTemplate.useList();
 
@@ -407,6 +414,7 @@ export default function ClusterApiOverview() {
       [VersionedMachinePool.className]: machinePools ?? [],
       [VersionedMachineSet.className]: machineSets ?? [],
       [VersionedKCP.className]: kcps ?? [],
+      [VersionedRKE2CP.className]: rke2cps ?? [],
     }),
     [
       VersionedCluster.className,
@@ -421,6 +429,8 @@ export default function ClusterApiOverview() {
       machineSets,
       VersionedKCP.className,
       kcps,
+      VersionedRKE2CP.className,
+      rke2cps,
     ]
   );
 
@@ -432,6 +442,7 @@ export default function ClusterApiOverview() {
       VersionedMachinePool,
       VersionedMachineSet,
       VersionedKCP,
+      VersionedRKE2CP,
     ],
     [
       VersionedCluster,
@@ -440,6 +451,7 @@ export default function ClusterApiOverview() {
       VersionedMachinePool,
       VersionedMachineSet,
       VersionedKCP,
+      VersionedRKE2CP,
     ]
   );
 
@@ -450,7 +462,8 @@ export default function ClusterApiOverview() {
       [VersionedMachineDeployment.className]: 'Machine Deployments',
       [VersionedMachinePool.className]: 'Machine Pools',
       [VersionedMachineSet.className]: 'Machine Sets',
-      [VersionedKCP.className]: 'Control Planes',
+      [VersionedKCP.className]: 'Kubeadm Control Planes',
+      [VersionedRKE2CP.className]: 'RKE2 Control Planes',
     }),
     [
       VersionedCluster.className,
@@ -459,6 +472,7 @@ export default function ClusterApiOverview() {
       VersionedMachinePool.className,
       VersionedMachineSet.className,
       VersionedKCP.className,
+      VersionedRKE2CP.className,
     ]
   );
 
@@ -470,6 +484,7 @@ export default function ClusterApiOverview() {
       [VersionedMachinePool.className]: 'machinepools',
       [VersionedMachineSet.className]: 'machinesets',
       [VersionedKCP.className]: 'kubeadmcontrolplanes',
+      [VersionedRKE2CP.className]: 'rke2controlplanes',
     }),
     [
       VersionedCluster.className,
@@ -478,6 +493,7 @@ export default function ClusterApiOverview() {
       VersionedMachinePool.className,
       VersionedMachineSet.className,
       VersionedKCP.className,
+      VersionedRKE2CP.className,
     ]
   );
 
@@ -489,6 +505,7 @@ export default function ClusterApiOverview() {
       [VersionedMachinePool.className]: 'machinepool',
       [VersionedMachineSet.className]: 'machineset',
       [VersionedKCP.className]: 'kubeadmcontrolplane',
+      [VersionedRKE2CP.className]: 'rke2controlplane',
     }),
     [
       VersionedCluster.className,
@@ -497,6 +514,7 @@ export default function ClusterApiOverview() {
       VersionedMachinePool.className,
       VersionedMachineSet.className,
       VersionedKCP.className,
+      VersionedRKE2CP.className,
     ]
   );
 
@@ -508,6 +526,7 @@ export default function ClusterApiOverview() {
       [VersionedMachinePool.className]: 'MachinePool',
       [VersionedMachineSet.className]: 'MachineSet',
       [VersionedKCP.className]: 'KubeadmControlPlane',
+      [VersionedRKE2CP.className]: 'RKE2ControlPlane',
     }),
     [
       VersionedCluster.className,
@@ -516,6 +535,7 @@ export default function ClusterApiOverview() {
       VersionedMachinePool.className,
       VersionedMachineSet.className,
       VersionedKCP.className,
+      VersionedRKE2CP.className,
     ]
   );
 
@@ -527,6 +547,7 @@ export default function ClusterApiOverview() {
       [VersionedMachinePool.className]: 'Available',
       [VersionedMachineSet.className]: 'Available',
       [VersionedKCP.className]: 'Available',
+      [VersionedRKE2CP.className]: 'Available',
     }),
     [
       VersionedCluster.className,
@@ -535,6 +556,7 @@ export default function ClusterApiOverview() {
       VersionedMachinePool.className,
       VersionedMachineSet.className,
       VersionedKCP.className,
+      VersionedRKE2CP.className,
     ]
   );
 
@@ -546,6 +568,7 @@ export default function ClusterApiOverview() {
       [VersionedMachinePool.className]: 'Degraded',
       [VersionedMachineSet.className]: 'Degraded',
       [VersionedKCP.className]: 'Degraded',
+      [VersionedRKE2CP.className]: 'Degraded',
     }),
     [
       VersionedCluster.className,
@@ -554,28 +577,19 @@ export default function ClusterApiOverview() {
       VersionedMachinePool.className,
       VersionedMachineSet.className,
       VersionedKCP.className,
+      VersionedRKE2CP.className,
     ]
   );
 
   const [isWarningOnly, setIsWarningOnly] = React.useState(true);
   const [errorResourceFilter, setErrorResourceFilter] = React.useState('All');
-  const [clusterErrorFilter, setClusterErrorFilter] = React.useState('');
   const [severityFilter, setSeverityFilter] = React.useState<'All' | ErrorSeverity>('All');
+  const selectedNamespaces = useSelectedNamespaces();
 
   const allResourcesForMatching = useMemo(
     () => Object.entries(resourcesData).map(([className, items]) => ({ className, items })),
     [resourcesData]
   );
-
-  useEffect(() => {
-    if (!clusters?.length) return;
-    const hasSelectedCluster = clusters.some(
-      cluster => cluster.metadata.name === clusterErrorFilter
-    );
-    if (!hasSelectedCluster) {
-      setClusterErrorFilter(clusters[0].metadata.name);
-    }
-  }, [clusters, clusterErrorFilter]);
 
   const { items: rawEvents } = Event.useList();
   const { totalCapiEventsCount, capiWarningsCount } = useMemo(() => {
@@ -587,6 +601,7 @@ export default function ClusterApiOverview() {
       'MachinePool',
       'MachineSet',
       'KubeadmControlPlane',
+      'RKE2ControlPlane',
     ]);
     let allCount = 0;
     let warningCount = 0;
@@ -608,6 +623,7 @@ export default function ClusterApiOverview() {
       'MachinePool',
       'MachineSet',
       'KubeadmControlPlane',
+      'RKE2ControlPlane',
     ]);
     return rawEvents
       .filter(event => {
@@ -675,11 +691,11 @@ export default function ClusterApiOverview() {
       allErrors.filter(error => {
         if (errorResourceFilter !== 'All' && error.resourceKind !== errorResourceFilter)
           return false;
-        if (error.clusterName !== clusterErrorFilter) return false;
+        if (!matchesNamespaceFilter(selectedNamespaces, error.namespace)) return false;
         if (severityFilter !== 'All' && error.severity !== severityFilter) return false;
         return true;
       }),
-    [allErrors, errorResourceFilter, clusterErrorFilter, severityFilter]
+    [allErrors, errorResourceFilter, selectedNamespaces, severityFilter]
   );
 
   if (capiVersion === null) return <Loader title="Detecting Cluster API version…" />;
@@ -687,8 +703,7 @@ export default function ClusterApiOverview() {
     clusters === null ||
     machines === null ||
     machineDeployments === null ||
-    machineSets === null ||
-    kcps === null
+    machineSets === null
   ) {
     return <Loader title="Loading Cluster API overview…" />;
   }
@@ -856,24 +871,12 @@ export default function ClusterApiOverview() {
         machineDeployments={machineDeployments}
         machinePools={machinePools || []}
         machineSets={machineSets}
-        kcps={kcps}
+        controlPlanes={[...(kcps ?? []), ...(rke2cps ?? [])]}
         resourcesData={resourcesData}
       />
 
       <SectionBox title="Conditions">
         <Box sx={{ mb: 2, display: 'flex', justifyContent: 'flex-end', gap: 1, flexWrap: 'wrap' }}>
-          <Select
-            size="small"
-            value={clusterErrorFilter}
-            onChange={e => setClusterErrorFilter(e.target.value)}
-            sx={{ minWidth: 200 }}
-          >
-            {clusters.map(cluster => (
-              <MenuItem key={cluster.metadata.uid} value={cluster.metadata.name}>
-                {cluster.metadata.name}
-              </MenuItem>
-            ))}
-          </Select>
           <Select
             size="small"
             value={errorResourceFilter}
